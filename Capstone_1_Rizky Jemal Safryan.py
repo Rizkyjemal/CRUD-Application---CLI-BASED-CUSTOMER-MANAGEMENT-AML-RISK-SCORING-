@@ -18,7 +18,7 @@
 # Kategori Risiko: 0–35 Rendah, 36–70 Menengah, 71–100 Tinggi
 # ===========================================================================================================================
 
-from tabulate import tabulate
+from tabulate import tabulate #library eksternal yang berfungsi membantu tampilan tabel yang rapi di console/terminal.
 
 NasabahAML = [
     {"ID" : "MRS0001","nama" : "Muhammad Reyza Sadeva","usia": 24,"gender" : "L","negara" : "Turki","pekerjaan" : "Pengusaha","gaji_bulanan" : 300000000,"risk_score" : 75,"kategori_risiko" : "Tinggi"},
@@ -46,29 +46,32 @@ Genders = [["L","Laki-Laki"],
            ["P",'Perempuan']]
 
 # == Fungsi untuk mengubah angka menjadi format Rupiah Indonesia == #
-def format_rupiah(angka):
-    angka_str = f"{int(angka):,}"  
-    angka_str = angka_str.replace(",", ".")  
-    return "Rp." + angka_str + ",00" 
+def format_rupiah(angka):                       
+    angka_str = f"{int(angka):,}"               # Mengubah angka menjadi bilangan bulat (int) lalu memformatnya pakai tanda koma untuk pemisah ribuan
+    angka_str = angka_str.replace(",", ".")     # Mengganti koma (,) menjadi titik (.) karena format Rupiah menggunakan titik untuk ribuan
+    return "Rp." + angka_str + ",00"            # Menggabungkan 'Rp.' di depan, hasil angka, lalu menambahkan ',00' di belakang (supaya seperti format uang) 
 
 # == Fungsi untuk generate id baru saat create data nasabah == #
-def generate_id(nama, data_nasabah):
-    kata_nama = nama.upper().split()
-    while len(kata_nama) < 3:
-        kata_nama.append("X")
-    inisial = kata_nama[0][0] + kata_nama[1][0] + kata_nama[2][0]
+def generate_id(nama, data_nasabah):                     
+    kata_nama = nama.upper().split()                     # Mengubah nama jadi huruf besar semua, lalu dipecah per kata (list)
 
-    existing = []
-    for n in data_nasabah:
-        if n["ID"].startswith(inisial):
-            try:
-                existing.append(int(n["ID"][3:]))
-            except:
-                pass
-    next_num = 1
-    if existing:
-        next_num = max(existing) + 1
-    return inisial + str(next_num).zfill(4)
+    while len(kata_nama) < 3:                            # Kalau nama kurang dari 3 kata, tambahkan "X" agar selalu ada 3 kata
+        kata_nama.append("X")
+
+    inisial = kata_nama[0][0] + kata_nama[1][0] + kata_nama[2][0]  # Ambil huruf pertama dari 3 kata → jadi inisial (misalnya ANDI SAPUTRA → "ASX")
+
+    existing = []                                        # List kosong untuk menampung nomor ID yang sudah ada
+    for n in data_nasabah:                               # Loop semua data nasabah yang sudah ada
+        try:
+            existing.append(int(n["ID"][3:]))            # Ambil angka dari ID lama (buang 3 huruf inisial di depan, sisakan angkanya)
+        except:                                          # Kalau ada error (misalnya ID tidak sesuai format), lewati saja
+            pass
+
+    next_num = 1                                         # Default nomor urut pertama = 1
+    if existing:                                         # Kalau sudah ada ID-ID sebelumnya
+        next_num = max(existing) + 1                     # Ambil nomor terbesar, lalu tambah 1 untuk jadi ID baru
+
+    return inisial + str(next_num).zfill(4)              # Gabungkan inisial + nomor urut (nomor dipaksa jadi 4 digit, misalnya 0001, 0002)
 
 # == Fungsi untuk menghitung risk score nasabah == #
 def hitung_risk_score(pekerjaan, usia, negara, gaji):
@@ -94,7 +97,7 @@ def hitung_risk_score(pekerjaan, usia, negara, gaji):
     else: 
         risk_score += 65
 
-    return max(0, min(risk_score, 100))
+    return max(0, min(risk_score, 100))     # Batasi nilai akhir agar tidak <0 dan tidak >100
 
 # == Fungsi untuk menentukan kategori risiko nasabah == #
 def risk_category(score):
@@ -181,7 +184,7 @@ def read_seluruh_nasabah():
         print("Data Nasabah Kosong! Mohon Input Data Terlebih Dahulu!")
         return main_menu()
 
-# == Fungsi READ 2 Mengurutkan data nasabah berdasarkan kategori tertentu
+# == Fungsi READ 2 Mengurutkan data nasabah berdasarkan kategori tertentu (SPECIAL FEATURE!!!)
 def read_mengurutkan_nasabah():
     while True:
         print('''
@@ -403,10 +406,10 @@ Silahkan Input Pilihan Menu Yang Ingin Dituju (1-3): ''').strip())
 
         if pilih == 1:
             read_pekerjaan_highrisk()
-            break
+            return main_menu()
         elif pilih == 2:
             read_negara_highrisk()
-            break
+            return main_menu()
         elif pilih == 3:
             return menu_read()
         else:
@@ -426,7 +429,7 @@ def read_pekerjaan_highrisk():
         print(tabulate(table, headers=["No", "Pekerjaan"], tablefmt="fancy_grid"))
     else:
         print("Daftar pekerjaan berisiko tinggi kosong!")
-
+    
 # == Fungsi READ 7 Menampilkan daftar negara high risk dari list negara high risk == #
 def read_negara_highrisk():
     print("\n=== Daftar Negara Berisiko Tinggi ===")
@@ -478,7 +481,7 @@ def create_nasabah_baru():
 
     # Input nama
     while True:
-        nama = input("Masukkan nama lengkap: ").strip().title()
+        nama = input("Masukkan nama lengkap: ").strip().title() 
         if nama and nama.replace(" ", "").isalpha():
             break
         print("Nama hanya boleh huruf dan tidak boleh kosong!")
@@ -1002,6 +1005,7 @@ def delete_data_nasabah():
     data_nasabah()
 
     id_hapus = input("Masukkan ID Nasabah yang ingin dihapus: ").strip().upper()
+
     cari_id = -1
     for i, nasabah in enumerate(NasabahAML):
         if nasabah["ID"].strip().upper() == id_hapus:
@@ -1011,16 +1015,25 @@ def delete_data_nasabah():
     if cari_id == -1:
         print("ID nasabah tidak ditemukan!")
         return menu_delete()
-    
+
+    hapus_nasabah = NasabahAML[cari_id].copy()
+    hapus_nasabah["gaji_bulanan"] = format_rupiah(hapus_nasabah["gaji_bulanan"])
+    print("\n--- Data yang akan dihapus ---")
+    print(tabulate(
+        [hapus_nasabah.values()],
+        headers=["ID", "Nama", "Usia", "Gender", "Negara", "Pekerjaan", "Gaji Bulanan", "Risk Score", "Kategori Risiko"],
+        tablefmt="fancy_grid"
+    ))
+
     while True:
-        konfirmasi = input(f"Apakah Anda yakin ingin menghapus data nasabah ID {id_hapus}? (Y/N): ").strip().upper()
+        konfirmasi = input(f"Apakah Anda yakin ingin menghapus nasabah di atas (ID {id_hapus})? (Y/N): ").strip().upper()
         if konfirmasi == "Y":
             NasabahAML.pop(cari_id)
-            print("Data nasabah berhasil dihapus!")
+            print("\nData nasabah berhasil dihapus!")
             break
         elif konfirmasi == "N":
-            print("\nData Nasabah Batal Dihapus!") 
-            break      
+            print("\nData Nasabah Batal Dihapus!")
+            break
         else:
             print("Input tidak valid. Masukkan 'Y' untuk ya atau 'N' untuk tidak.")
 
